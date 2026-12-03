@@ -32,7 +32,7 @@ Install the programs with conda, then install CleanSweep with ``pip``:
 
 .. code-block:: bash
 
-   git clone https://github.com/marcoteix/cleansweep.git
+   git clone https://github.com/broadinstitute/cleansweep.git
    cd cleansweep
    conda create -n cleansweep -c conda-forge -c bioconda \
        python=3.12 bcftools mummer4 bwa samtools pilon

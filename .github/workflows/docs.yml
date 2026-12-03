@@ -2,8 +2,8 @@ name: Docs
 
 # Builds the documentation on every push and pull request. Pushes to main or
 # docs publish both branches to GitHub Pages, as one site:
-#   https://marcoteix.github.io/cleansweep/      main
-#   https://marcoteix.github.io/cleansweep/dev/  docs branch
+#   https://broadinstitute.github.io/cleansweep/      main
+#   https://broadinstitute.github.io/cleansweep/dev/  docs branch
 # A repository has a single GitHub Pages site and every deployment replaces
 # it, so each deployment rebuilds both branches.
 on:

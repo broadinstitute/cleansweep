@@ -50,8 +50,8 @@ docs = [
 cleansweep = "cleansweep.main:main"
 
 [project.urls]
-Home = "https://github.com/marcoteix/cleansweep"
-Documentation = "https://marcoteix.github.io/cleansweep"
+Home = "https://github.com/broadinstitute/cleansweep"
+Documentation = "https://broadinstitute.github.io/cleansweep"
 
 [tool.flit.sdist]
 include = ["tests/*.py", "docs/"]

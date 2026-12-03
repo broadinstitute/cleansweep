@@ -1,8 +1,8 @@
 # CleanSweep
 
-[![Tests](https://img.shields.io/github/actions/workflow/status/marcoteix/cleansweep/tests.yml?branch=main&label=tests)](https://github.com/marcoteix/cleansweep/actions/workflows/tests.yml)
-[![Coverage](https://img.shields.io/codecov/c/github/marcoteix/cleansweep?label=coverage)](https://codecov.io/gh/marcoteix/cleansweep)
-[![Docs](https://img.shields.io/github/actions/workflow/status/marcoteix/cleansweep/docs.yml?branch=main&label=docs)](https://marcoteix.github.io/cleansweep)
+[![Tests](https://img.shields.io/github/actions/workflow/status/broadinstitute/cleansweep/tests.yml?branch=main&label=tests)](https://github.com/broadinstitute/cleansweep/actions/workflows/tests.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/broadinstitute/cleansweep/badges/coverage.json)](https://github.com/broadinstitute/cleansweep/actions/workflows/tests.yml)
+[![Docs](https://img.shields.io/github/actions/workflow/status/broadinstitute/cleansweep/docs.yml?branch=main&label=docs)](https://broadinstitute.github.io/cleansweep)
 
 CleanSweep finds the single nucleotide variants of one bacterial strain using sequencing data from a **plate sweep**: a sample that contains several strains, such as all the colonies scraped from a culture plate.
 
@@ -10,7 +10,7 @@ When reads from several strains are aligned to one reference, a variant caller r
 
 CleanSweep reports every position of the target genome, so results from many samples share the same reference and can be compared directly. It can also combine them into a multiple sequence alignment.
 
-**Documentation: <https://marcoteix.github.io/cleansweep>**
+**Documentation: <https://broadinstitute.github.io/cleansweep>**
 
 ## Installation
 
@@ -24,7 +24,7 @@ conda activate cleansweep
 From source, with the required programs (bcftools, MUMmer, BWA, samtools) installed by conda:
 
 ```bash
-git clone https://github.com/marcoteix/cleansweep.git
+git clone https://github.com/broadinstitute/cleansweep.git
 cd cleansweep
 conda create -n cleansweep -c conda-forge -c bioconda python=3.12 bcftools mummer4 bwa samtools pilon
 conda activate cleansweep
@@ -37,7 +37,7 @@ With Docker (Pilon not included):
 docker pull us-central1-docker.pkg.dev/gcid-bacterial/gcid-bacterial/cleansweep:v1.0.0
 ```
 
-See the [installation guide](https://marcoteix.github.io/cleansweep/installation.html) for details.
+See the [installation guide](https://broadinstitute.github.io/cleansweep/installation.html) for details.
 
 ## Quick start
 
@@ -63,7 +63,7 @@ cleansweep filter pilon/sample.vcf.gz prepare/cleansweep.prepare.swp filter
 cleansweep inspect filter/cleansweep.variants.vcf inspect --cleansweep filter/cleansweep.filter.swp --how all
 ```
 
-Variants of the target strain have `PASS` in the `FILTER` column of `filter/cleansweep.variants.vcf`. To combine many samples into an alignment, see `cleansweep collection` in the [user guide](https://marcoteix.github.io/cleansweep/user_guide.html).
+Variants of the target strain have `PASS` in the `FILTER` column of `filter/cleansweep.variants.vcf`. To combine many samples into an alignment, see `cleansweep collection` in the [user guide](https://broadinstitute.github.io/cleansweep/user_guide.html).
 
 ## License
 

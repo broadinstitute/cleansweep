@@ -17,7 +17,7 @@ be submitted there. This folder only keeps a copy.
 2. Get the checksum of the release archive and put it in `meta.yaml` instead of `REPLACE_WITH_SHA256`:
 
    ```bash
-   curl -sL https://github.com/marcoteix/cleansweep/archive/refs/tags/v1.0.0.tar.gz | shasum -a 256
+   curl -sL https://github.com/broadinstitute/cleansweep/archive/refs/tags/v1.0.0.tar.gz | shasum -a 256
    ```
 
 3. Fork [bioconda-recipes](https://github.com/bioconda/bioconda-recipes) on GitHub, clone your fork

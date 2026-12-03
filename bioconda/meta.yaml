@@ -6,7 +6,7 @@ package:
   version: {{ version }}
 
 source:
-  url: https://github.com/marcoteix/cleansweep/archive/refs/tags/v{{ version }}.tar.gz
+  url: https://github.com/broadinstitute/cleansweep/archive/refs/tags/v{{ version }}.tar.gz
   # Replace with the checksum of the release tarball (see bioconda/README.md)
   sha256: REPLACE_WITH_SHA256
 
@@ -55,7 +55,7 @@ test:
     - samtools --version
 
 about:
-  home: https://github.com/marcoteix/cleansweep
+  home: https://github.com/broadinstitute/cleansweep
   license: MIT
   license_family: MIT
   license_file: LICENSE
@@ -65,8 +65,8 @@ about:
     data of a plate sweep, a sample that contains several strains. It masks
     regions shared with the other strains, aligns reads with BWA, and filters
     the variants called by Pilon using the depth of coverage of the strain.
-  dev_url: https://github.com/marcoteix/cleansweep
-  doc_url: https://marcoteix.github.io/cleansweep
+  dev_url: https://github.com/broadinstitute/cleansweep
+  doc_url: https://broadinstitute.github.io/cleansweep
 
 extra:
   recipe-maintainers:
