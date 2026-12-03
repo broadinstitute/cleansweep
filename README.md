@@ -34,7 +34,7 @@ pip install .
 With Docker (Pilon not included):
 
 ```bash
-docker pull marcoteix/cleansweep:v1.0.0
+docker pull us-central1-docker.pkg.dev/gcid-bacterial/gcid-bacterial/cleansweep:v1.0.0
 ```
 
 See the [installation guide](https://marcoteix.github.io/cleansweep/installation.html) for details.

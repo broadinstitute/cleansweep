@@ -63,13 +63,13 @@ Pilon). Images are tagged with the CleanSweep release, for example
 
 .. code-block:: bash
 
-   docker pull marcoteix/cleansweep:v1.0.0
+   docker pull us-central1-docker.pkg.dev/gcid-bacterial/gcid-bacterial/cleansweep:v1.0.0
 
 Mount the folder with your data and run commands inside the container:
 
 .. code-block:: bash
 
-   docker run --rm -v "$PWD":/data -w /data marcoteix/cleansweep:v1.0.0 \
+   docker run --rm -v "$PWD":/data -w /data us-central1-docker.pkg.dev/gcid-bacterial/gcid-bacterial/cleansweep:v1.0.0 \
        cleansweep prepare target.fa --background other.fa --output prepare
 
 On Linux, if CleanSweep cannot write to the mounted folder, add
