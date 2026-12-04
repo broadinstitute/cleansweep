@@ -8,8 +8,8 @@ LABEL maintainer="Marco Teixeira"
 LABEL maintainer.email="mcarvalh@broadinstitute.org"
 LABEL maintainer.institution="Broad Institute of MIT and Harvard"
 
-# Copy requirements file
-COPY --chown=$MAMBA_USER:$MAMBA_USER requirements.txt /tmp/requirements.txt
+# Copy the conda lock file (exact linux-64 package list)
+COPY --chown=$MAMBA_USER:$MAMBA_USER docker/conda-linux-64.txt /tmp/conda-linux-64.txt
 
 # Copy CleanSweep
 RUN mkdir /tmp/cleansweep
@@ -20,9 +20,9 @@ COPY --chown=$MAMBA_USER:$MAMBA_USER README.md /tmp/cleansweep
 
 
 # Setup environment. BWA and samtools are needed by `cleansweep align`, and
-# setuptools by pytensor (it is missing from requirements.txt). The setuptools
+# setuptools by pytensor (it is missing from conda-linux-64.txt). The setuptools
 # version matches environment-ci.yml.
-RUN micromamba install -y -n base -f /tmp/requirements.txt && \
+RUN micromamba install -y -n base -f /tmp/conda-linux-64.txt && \
     micromamba install -y -n base -c conda-forge -c bioconda bwa=0.7.19 samtools=1.21 setuptools=80.1.0 && \
     micromamba clean --all --yes;
 

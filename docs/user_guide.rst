@@ -36,6 +36,8 @@ Every command prints its options with ``--help``, for example
 ``cleansweep filter --help``.
 
 
+.. _cleansweep-prepare:
+
 Prepare a reference for alignment
 ---------------------------------
 
@@ -140,6 +142,8 @@ you have no background genomes, leave out ``--background``.
      - How much to log: 0 (errors only) to 4 (everything).
 
 
+.. _cleansweep-align:
+
 Aligning the reads
 ------------------
 
@@ -213,6 +217,8 @@ indexed VCF:
   the VCF should contain a ``BC`` field in the INFO column indicating the
   number of reads supporting each base. We strongly recommend using Pilon, as 
   CleanSweep was not tested using other variant callers.
+
+.. _cleansweep-filter:
 
 Filter for SNVs in the target strain
 ------------------------------------
@@ -390,6 +396,8 @@ The genotype (``GT``) is ``1`` for ``PASS`` variants and ``0`` otherwise. The
      - How much to log: 0 (errors only) to 4 (everything).
 
 
+.. _cleansweep-inspect:
+
 Summarize the results
 ------------------------------
 
@@ -472,6 +480,8 @@ of ``cleansweep filter`` using statistics and plots.
      - 10
      - Number of bins in the depth of coverage plot.
 
+
+.. _cleansweep-collection:
 
 Combine many samples into a multiple sequence alignment
 -------------------------------------------------------

@@ -21,13 +21,23 @@ COMMANDS = {
 
 
 def guide_section(command):
-    """Text of the user guide section of a command (from its title to the next title)."""
+    """Text of the user guide section of a command.
+
+    The section starts at its label, ``.. _cleansweep-<command>:``, so its title
+    can change, and ends at the next section title.
+    """
     lines = USER_GUIDE.read_text().splitlines()
-    start = next(i for i, line in enumerate(lines) if line.startswith(f"{command}: "))
-    end = next(
-        (i for i in range(start + 2, len(lines)) if set(lines[i]) == {"-"} and lines[i - 1]),
-        len(lines),
-    )
+    label = f".. _cleansweep-{command}:"
+    if label not in lines:
+        pytest.fail(f"{USER_GUIDE.name} has no '{label}' label before the {command} section")
+    start = lines.index(label)
+
+    def is_underline(i):
+        return set(lines[i]) == {"-"} and lines[i - 1].strip() != ""
+
+    # The first underline after the label is the section's own title
+    title = next(i for i in range(start + 1, len(lines)) if is_underline(i))
+    end = next((i for i in range(title + 1, len(lines)) if is_underline(i)), len(lines))
     return "\n".join(lines[start:end - 1])
 
 
