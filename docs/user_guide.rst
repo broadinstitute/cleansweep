@@ -1,11 +1,6 @@
 User guide
 ==========
 
-.. toctree::
-   :maxdepth: 1
-
-   installation
-
 This guide explains each step of a CleanSweep run. See :doc:`installation` to
 install CleanSweep first.
 
@@ -15,8 +10,8 @@ Before you start
 You need:
 
 - the sequencing reads of the plate sweep (FASTQ, single or paired-end);
-- the genome of the **target strain**, the strain whose variants you want
-  (FASTA);
+- the genome of the **target strain**, the strain for which you want to call 
+  variants (FASTA);
 - the genomes of the **background strains**, the other strains in the sample
   (FASTA).
 
@@ -28,17 +23,21 @@ CleanSweep once per strain.
 
 .. important::
 
-   ``cleansweep filter`` only looks at the **first sequence** of the target
-   strain's FASTA file. Put the chromosome first. Other sequences of the target
-   strain, such as plasmids, are written to the output but never marked as
-   variants.
+   ``cleansweep filter`` only looks at the **first contig** of the target
+   strain's FASTA file. This contig should be the chromosome, and it should
+   be complete.
+
+If you used StrainGE to detect strains in your sample, you only need the 
+StrainGST TSV report and a path to a directory containing the FASTAs in the
+StrainGST databases (see `Prepare a reference for alignment`_ for more 
+details). 
 
 Every command prints its options with ``--help``, for example
 ``cleansweep filter --help``.
 
 
-prepare: build a reference
---------------------------
+Prepare a reference for alignment
+---------------------------------
 
 ``cleansweep prepare`` builds the reference genome that reads are aligned to.
 The reference contains the target genome followed by the background genomes.
@@ -46,7 +45,9 @@ The reference contains the target genome followed by the background genomes.
 Reads from regions that are the same in the target and a background strain
 cannot be told apart. So ``prepare`` aligns each background genome to the
 target genome with nucmer, and removes the parts of the background genomes
-that match the target. It also records:
+that match the target. This forces reads to align preferentially to the target
+strain, and allows us to detect true variation based on allele depths. It also 
+records:
 
 - the regions of the target genome that are not found in any background
   genome. ``cleansweep filter`` uses them to measure the depth of coverage of
@@ -76,9 +77,9 @@ file named ``<strain>.fa`` in that folder (and its subfolders) for each strain:
        --database straingst_genomes/ \
        --output prepare
 
-A match is removed if it passes both ``--min-identity`` and ``--min-length``.
-FASTA files may be gzip-compressed. If you have no background genomes, leave
-out ``--background``.
+Regions of the background strains are masked if their alignments pass both 
+``--min-identity`` and ``--min-length``. FASTA files may be gzip-compressed. If 
+you have no background genomes, leave out ``--background``.
 
 **Outputs** (in the ``--output`` folder)
 
@@ -139,14 +140,14 @@ out ``--background``.
      - How much to log: 0 (errors only) to 4 (everything).
 
 
-align: align the reads
-----------------------
+Aligning the reads
+------------------
 
-``cleansweep align`` aligns the reads to the reference from ``prepare`` with
-BWA MEM, then sorts and indexes the alignment with samtools. The alignment is
-strict, so reads from a background strain are less likely to align to the
-target genome. The reference is indexed with ``bwa index`` before each
-alignment.
+After preparing a reference for alignment, we must align our reads to this reference 
+using ``cleansweep align``. This command aligns the reads to the reference from 
+``prepare`` with BWA MEM, then sorts and indexes the alignment with samtools. The 
+alignment is strict, so reads from a background strain are less likely to align to the
+target genome.
 
 **Example**
 
@@ -191,8 +192,10 @@ alignment.
 Call variants with Pilon
 ------------------------
 
-Call variants with `Pilon <https://github.com/broadinstitute/pilon>`_, using
-the reference from ``prepare`` and the alignment from ``align``. Then compress
+After aligning reads, we call variants based on the alignment using
+`Pilon <https://github.com/broadinstitute/pilon>`_. Pilon is not provided as part
+of CleanSweep, so we have to run it separately. Use the reference FASTA from 
+``prepare`` and the alignment from ``align``. Then compress
 and index the VCF file with bcftools, as ``cleansweep filter`` needs an
 indexed VCF:
 
@@ -204,15 +207,20 @@ indexed VCF:
    bcftools view pilon/sample.vcf -O z -o pilon/sample.vcf.gz
    bcftools index pilon/sample.vcf.gz
 
-Pilon writes every position of the reference to the VCF. CleanSweep uses the
-number of reads supporting each base (the ``BC`` field) to filter variants.
+.. important::
+  If you use a variant caller other than Pilon, ensure that the resulting VCF 
+  files contain information for all loci, not just the variant sites. Further,
+  the VCF should contain a ``BC`` field in the INFO column indicating the
+  number of reads supporting each base. We strongly recommend using Pilon, as 
+  CleanSweep was not tested using other variant callers.
 
+Filter for SNVs in the target strain
+------------------------------------
 
-filter: find the variants of the target strain
-----------------------------------------------
-
-Pilon reports the variants of all the strains in the sample. ``cleansweep
-filter`` decides which of them belong to the target strain.
+Most of the SNVs reported by Pilon will be spurious, resulting from reads originating
+from backgrounf strains aligning to homologous regions in the target strain
+reference. The ``cleansweep filter`` command filters these SNVs, keeping only 
+the ones in the target strain.
 
 It first measures how many reads cover the target strain, using the regions of
 the target genome that no background strain shares. Then, for each candidate
@@ -224,10 +232,10 @@ background strain usually is not.
 There are two methods:
 
 - ``mixture`` (default) also learns from the candidate variants how much the
-  depth of coverage varies, using MCMC sampling. It is slower, but works better
-  when the depth of coverage varies a lot.
-- ``fast`` only uses the regions unique to the target strain. It takes
-  seconds.
+  depth of coverage varies, using MCMC sampling. It is slower, but gives more
+  accurate results.
+- ``fast`` only uses the regions unique to the target strain. It is much faster, 
+  while being a little less accurate.
 
 **Example**
 
@@ -302,7 +310,7 @@ The genotype (``GT``) is ``1`` for ``PASS`` variants and ``0`` otherwise. The
    * - ``PILON``
      - The ``FILTER`` value given by Pilon.
    * - ``BC``
-     - Number of reads with A, C, G and T (from Pilon).
+     - Number of reads with A, C, G and T (from the input VCF).
 
 **Options**
 
@@ -339,7 +347,7 @@ The genotype (``GT``) is ``1`` for ``PASS`` variants and ``0`` otherwise. The
    * - ``--min-ref-bc``, ``-r``
      - 10
      - Variants with fewer reads supporting the reference allele are
-       ``PASS``.
+       ``PASS``, regardless of the alternate allele depth.
    * - ``--n-coverage-sites``, ``-Nc``
      - 100000
      - Number of positions used to measure the depth of coverage of the
@@ -382,11 +390,11 @@ The genotype (``GT``) is ``1`` for ``PASS`` variants and ``0`` otherwise. The
      - How much to log: 0 (errors only) to 4 (everything).
 
 
-inspect: summarize the results
+Summarize the results
 ------------------------------
 
-``cleansweep inspect`` describes the results of ``cleansweep filter`` with
-statistics and plots.
+CleanSweep includes a ``cleansweep inspect`` command that describes the results 
+of ``cleansweep filter`` using statistics and plots.
 
 **Example**
 
@@ -465,8 +473,14 @@ statistics and plots.
      - Number of bins in the depth of coverage plot.
 
 
-collection: combine many samples
---------------------------------
+Combine many samples into a multiple sequence alignment
+-------------------------------------------------------
+
+For many downstream analyses, such as inferring phylogenetic trees or 
+other genomic epidemiology investigations, we need multiple sequence 
+alignments. For this, CleanSweep includes the ``cleansweep collection``, 
+which also further filters samples with low quality variant calling
+results.
 
 After running ``cleansweep filter`` on several samples with the same target
 strain, ``cleansweep collection`` combines the results into a multiple
@@ -505,13 +519,18 @@ first:
 Use ``--reference`` with the ``cleansweep.reference.fa`` used for variant
 calling. It makes ``collection`` much faster and lighter on memory, which
 matters for hundreds of samples. With ``--reference``, positions missing from a
-VCF take the reference base. Without it, they become ``N``. Both give the same
-result for VCFs written by ``cleansweep filter`` without ``--variants``.
+VCF take the reference base. Without it, they become ``N``. This means that 
+you can still get multiple sequence alignments from CleanSweep VCFs generated 
+with the ``--variants`` flag.
 
 **Divergent samples**
 
-Sometimes ``filter`` keeps variants from a background strain. Such a sample
-looks unusually different from all the others. ``collection`` finds these
+Sometimes ``filter`` lets some spurious variants through (no one is perfect, 
+after all). In cases where variant calling is especially challenging and 
+CleanSweep's VCFs are innacurate, the best option may be to further filter 
+SNVs or to remove these VCFs from the multiple sequence alignment altogether.
+Such a sample looks unusually different from all the others in the set, having 
+high SNP distances to every other sample. ``collection`` finds these
 samples as follows:
 
 1. For each sample, find its highest identity to any other sample.
@@ -542,7 +561,7 @@ file with the names of the removed samples, one per line.
        file names.
    * - ``--output``, ``-o``
      - required
-     - Output FASTA file.
+     - Output multisequence FASTA file.
    * - ``--reference``, ``-r``
      - none
      - ``cleansweep.reference.fa`` used for variant calling (may be

@@ -13,10 +13,13 @@ programs:
 You also need `Pilon <https://github.com/broadinstitute/pilon>`_ to call
 variants. Pilon is not installed with CleanSweep.
 
+We recommend installing CleanSweep from Bioconda. We also offer a Docker image
+containing CleanSweep and its dependencies (except for Pilon) for convinience. 
+
 From Bioconda
 -------------
 
-This is the easiest option. It installs CleanSweep and all the programs above.
+This is the easiest option. It installs CleanSweep and its dependencies.
 Pilon is added to the same environment:
 
 .. code-block:: bash
@@ -28,7 +31,8 @@ Pilon is added to the same environment:
 From source
 -----------
 
-Install the programs with conda, then install CleanSweep with ``pip``:
+Download the source code from GitHub, install the programs with conda, and then 
+install CleanSweep with ``pip``:
 
 .. code-block:: bash
 
@@ -38,21 +42,6 @@ Install the programs with conda, then install CleanSweep with ``pip``:
        python=3.12 bcftools mummer4 bwa samtools pilon
    conda activate cleansweep
    pip install .
-
-To work on CleanSweep itself, install it in editable mode with the test
-dependencies, and run the tests:
-
-.. code-block:: bash
-
-   pip install -e ".[test]"
-   pytest
-
-To build this documentation:
-
-.. code-block:: bash
-
-   pip install ".[docs]"
-   sphinx-build docs docs/_build/html
 
 With Docker
 -----------

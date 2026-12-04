@@ -4,13 +4,37 @@
 [![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/broadinstitute/cleansweep/badges/coverage.json)](https://github.com/broadinstitute/cleansweep/actions/workflows/tests.yml)
 [![Docs](https://img.shields.io/github/actions/workflow/status/broadinstitute/cleansweep/docs.yml?branch=main&label=docs)](https://broadinstitute.github.io/cleansweep)
 
-CleanSweep finds the single nucleotide variants of one bacterial strain using sequencing data from a **plate sweep**: a sample that contains several strains, such as all the colonies scraped from a culture plate.
+CleanSweep finds single nucleotide variants (SNVs) of a specific bacterial strain
+using sequencing data from a plate sweep. Plate sweeps, also known as plate 
+metagenomes, are culture-based, mixed-strain communities potentially containing
+several strains.
 
-When reads from several strains are aligned to one reference, a variant caller reports the variants of all the strains together. CleanSweep keeps the variants of the strain you are interested in (the *target strain*) and removes those of the other strains. It relies on a simple idea: all the alleles of the target strain should be covered by a similar number of reads.
+When reads from several strains are aligned to a reference genome, a variant
+caller cannot distinguish between true variation and spurious variants resulting 
+from the alignment of regions originating from homologous regions in other 
+strains in the sample. Some metagenomic tools solve this issue by ignoring 
+variants in regions of homology to other strains in the sample; however, this 
+limits the analysis to a small, sample-dependent portion of the 
+genome, increasing the uncertainty of some downstream applications or masking
+variants of interest. 
 
-CleanSweep reports every position of the target genome, so results from many samples share the same reference and can be compared directly. It can also combine them into a multiple sequence alignment.
+CleanSweep picks out the variants that belong to the strain you are interested in 
+(the *target strain*) and removes those that come from the other strains in the 
+sample (the *background strains*). It relies on a simple idea: all the alleles of 
+the target strain should be covered by a similar number of reads. This allows it
+to call variants along the entire genome more accurately than other tools.
 
-**Documentation: <https://broadinstitute.github.io/cleansweep>**
+CleanSweep also includes functionality to inspect the variant calling results and 
+to combine variant calling results from various samples into input to downstream
+tools for phylogenetic analyses and genomic epidemiology investigation.
+
+### Use cases
+
+- Call the variants of a strain in a plate sweep without isolating colonies.
+- Build a multiple sequence alignment of a strain across samples for
+  phylogenetic or transmission analyses.
+
+Read more in the [User Guide](https://broadinstitute.github.io/cleansweep).
 
 ## Installation
 
@@ -64,7 +88,3 @@ cleansweep inspect filter/cleansweep.variants.vcf inspect --cleansweep filter/cl
 ```
 
 Variants of the target strain have `PASS` in the `FILTER` column of `filter/cleansweep.variants.vcf`. To combine many samples into an alignment, see `cleansweep collection` in the [user guide](https://broadinstitute.github.io/cleansweep/user_guide.html).
-
-## License
-
-MIT. See [LICENSE](LICENSE).
